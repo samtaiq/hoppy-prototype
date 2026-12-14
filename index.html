@@ -48,16 +48,12 @@ body{
 .screen{
   position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
   padding:76px 22px 132px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  opacity:0;transform:scale(.985);pointer-events:none;
-  transition:opacity .3s var(--ease), transform .42s var(--ease), filter .4s var(--ease);
+  opacity:0;pointer-events:none;
+  transition:opacity .28s var(--ease), transform .3s var(--ease), filter .4s var(--ease);
 }
 .screen::-webkit-scrollbar{display:none}
 .screen.active{opacity:1;transform:none;pointer-events:auto}
 .screen.pushed{transform:translateX(-22%) scale(.96);opacity:.45;filter:blur(1px)}
-.screen.enterR{animation:slideR .4s var(--ease)}
-.screen.enterL{animation:slideL .4s var(--ease)}
-@keyframes slideR{from{transform:translateX(70%)}to{transform:translateX(0)}}
-@keyframes slideL{from{transform:translateX(-70%)}to{transform:translateX(0)}}
 .camswitch{display:flex;gap:8px;margin-top:14px}
 .camseg{flex:1;height:36px;border-radius:13px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.32);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#6E5F52;font-size:13px;font-weight:650;cursor:pointer;transition:background .25s ease,color .25s ease,transform .2s var(--spring);font-family:inherit}
 .camseg.on{background:#171310;color:#FFF8F2;border-color:#171310}
@@ -715,22 +711,14 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const screens = { live: $('#s-live'), album: $('#s-album'), frame: $('#s-frame') };
 const ORDER = ['live', 'album', 'frame'];
 let current = 'live';
-function goTab(name, dir){
+function goTab(name){
   if (name === current) return;
-  const inn = screens[name];
-  inn.classList.remove('enterR','enterL');
-  void inn.offsetWidth;
-  if (dir === 'next') inn.classList.add('enterR');
-  else if (dir === 'prev') inn.classList.add('enterL');
   Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === name));
   $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   current = name;
   if (name === 'album') renderReels();
 }
-$$('.tab').forEach(t => t.addEventListener('click', () => {
-  const i = ORDER.indexOf(current), j = ORDER.indexOf(t.dataset.tab);
-  goTab(t.dataset.tab, j > i ? 'next' : 'prev');
-}));
+$$('.tab').forEach(t => t.addEventListener('click', () => goTab(t.dataset.tab)));
 const vp = document.querySelector('.viewport');
 let _d = null;
 vp.addEventListener('touchstart', e => {
@@ -750,18 +738,17 @@ vp.addEventListener('touchmove', e => {
     _d.dx = dx;
     _d.el.style.transition = 'none';
     _d.el.style.transform = 'translateX(' + dx + 'px)';
-    _d.el.style.opacity = String(Math.max(.45, 1 - Math.abs(dx) / (vp.clientWidth * 2.4)));
   }
 }, {passive:false});
 vp.addEventListener('touchend', e => {
   if (!_d) return;
   const el = _d.el, dx = _d.dx || (e.changedTouches[0].clientX - _d.x0);
-  el.style.transition = 'transform .34s cubic-bezier(.22,1,.36,1), opacity .28s ease';
+  el.style.transition = 'transform .2s ease';
   const W = vp.clientWidth, i = ORDER.indexOf(current);
-  if (dx <= -W * 0.2 && i < ORDER.length - 1) { el.style.transform = 'translateX(-' + W + 'px)'; el.style.opacity = '0'; goTab(ORDER[i + 1], 'next'); }
-  else if (dx >= W * 0.2 && i > 0) { el.style.transform = 'translateX(' + W + 'px)'; el.style.opacity = '0'; goTab(ORDER[i - 1], 'prev'); }
-  else { el.style.transform = ''; el.style.opacity = ''; }
-  setTimeout(() => { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; }, 360);
+  if (dx <= -W * 0.25 && i < ORDER.length - 1) { el.style.transform = 'translateX(-' + W + 'px)'; goTab(ORDER[i + 1]); }
+  else if (dx >= W * 0.25 && i > 0) { el.style.transform = 'translateX(' + W + 'px)'; goTab(ORDER[i - 1]); }
+  else { el.style.transform = ''; }
+  setTimeout(() => { el.style.transition = ''; el.style.transform = ''; }, 220);
   _d = null;
 }, {passive:true});
 
