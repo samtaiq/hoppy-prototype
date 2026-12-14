@@ -407,7 +407,10 @@ h2.sect{font-size:17px;font-weight:650;letter-spacing:-.015em;margin:22px 0 10px
 .agrid-empty{grid-column:1/-1;text-align:center;padding:34px 0;color:var(--sub);font-size:13px}
 .polaroid{position:absolute;inset:0;z-index:72;display:grid;place-items:center;background:rgba(18,12,9,.5);backdrop-filter:blur(18px) saturate(140%);opacity:0;pointer-events:none;transition:opacity .32s var(--ease);perspective:1100px}
 .polaroid.on{opacity:1;pointer-events:auto}
-.po-card{width:272px;border-radius:26px;overflow:hidden;background:rgba(255,255,255,.14);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.3);transform-style:preserve-3d;transition:transform .16s ease-out;box-shadow:0 34px 70px -26px rgba(0,0,0,.55)}
+.po-card{position:relative;width:272px;border-radius:26px;overflow:hidden;background:rgba(255,255,255,.14);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.3);transform-style:preserve-3d;box-shadow:0 34px 70px -26px rgba(0,0,0,.55);will-change:transform}
+.po-shine{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.32) 42%,rgba(170,220,255,.24) 47%,rgba(255,175,225,.26) 53%,rgba(255,240,180,.20) 58%,transparent 68%);mix-blend-mode:screen;opacity:.72;filter:blur(5px);transform:rotate(var(--shine-rot,0deg))}
+.po-glare{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:4;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.36),rgba(255,255,255,.08) 32%,transparent 58%);opacity:0;transition:opacity .3s}
+.polaroid.on .po-glare{opacity:1}
 .po-photo{position:relative;height:272px}
 .po-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .po-journal{padding:15px 18px 18px;color:#FFF8F2}
@@ -610,7 +613,8 @@ h2.sect{font-size:17px;font-weight:650;letter-spacing:-.015em;margin:22px 0 10px
 
   <div class="polaroid" id="polaroid">
     <div class="po-card" id="poCard">
-      <div class="po-photo"><img id="poImg" alt=""></div>
+      <div class="po-photo"><img id="poImg" alt=""><i class="po-shine"></i></div>
+      <i class="po-glare"></i>
       <div class="po-journal">
         <span class="po-date" id="poDate">Today · 14:02</span>
         <p class="po-text" id="poText">A quiet afternoon nap…</p>
@@ -900,7 +904,7 @@ $('#searchInput').addEventListener('input', e => {
 const polaroid = $('#polaroid');
 const poCard = $('#poCard');
 let poPhoto = null;
-let poTilt = {x:0, y:0}, tiltOn = false;
+let poTilt = {x:0, y:0}, poTarget = {x:0, y:0}, poGlare = {x:.5, y:.5}, poGlareCur = {x:.5, y:.5}, tiltOn = false, tiltRaf = null;
 
 function requestTilt(){
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
@@ -914,21 +918,38 @@ function enableTilt(){
   tiltOn = true;
   window.addEventListener('deviceorientation', e => {
     if (e.gamma == null || e.beta == null) return;
-    poTilt.y = Math.max(-22, Math.min(22, e.gamma)) * 0.7;
-    poTilt.x = Math.max(-22, Math.min(22, e.beta - 48)) * 0.7;
-    applyTilt();
+    const g = Math.max(-1, Math.min(1, e.gamma / 30));
+    const b = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+    poTarget.y = g * 18; poTarget.x = -b * 18;
+    poGlareCur.x = (g + 1) / 2; poGlareCur.y = (b + 1) / 2;
   });
   window.addEventListener('mousemove', e => {
     if (!polaroid.classList.contains('on')) return;
-    const cx = e.clientX / window.innerWidth - 0.5;
-    const cy = e.clientY / window.innerHeight - 0.5;
-    poTilt.y = cx * 16; poTilt.x = -cy * 11;
-    applyTilt();
+    const r = poCard.getBoundingClientRect();
+    const px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+    const py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+    poTarget.y = px * 14; poTarget.x = -py * 14;
+    poGlareCur.x = (px + 1) / 2; poGlareCur.y = (py + 1) / 2;
   });
 }
-function applyTilt(){
-  if (polaroid.classList.contains('on'))
-    poCard.style.transform = 'rotateX(' + poTilt.x.toFixed(2) + 'deg) rotateY(' + poTilt.y.toFixed(2) + 'deg)';
+function startTilt(){
+  poTarget = {x:0, y:0}; poTilt = {x:0, y:0};
+  poGlare = {x:.5, y:.5}; poGlareCur = {x:.5, y:.5};
+  if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
+}
+function stopTilt(){ if (tiltRaf){ cancelAnimationFrame(tiltRaf); tiltRaf = null; } }
+function tiltLoop(){
+  poTilt.x += (poTarget.x - poTilt.x) * 0.12;
+  poTilt.y += (poTarget.y - poTilt.y) * 0.12;
+  poGlare.x += (poGlareCur.x - poGlare.x) * 0.16;
+  poGlare.y += (poGlareCur.y - poGlare.y) * 0.16;
+  if (polaroid.classList.contains('on')){
+    poCard.style.transform = 'rotateX(' + poTilt.x.toFixed(2) + 'deg) rotateY(' + poTilt.y.toFixed(2) + 'deg) scale(1.02)';
+    poCard.style.setProperty('--gx', (poGlare.x * 100).toFixed(1) + '%');
+    poCard.style.setProperty('--gy', (poGlare.y * 100).toFixed(1) + '%');
+    poCard.style.setProperty('--shine-rot', (poTilt.y - poTilt.x).toFixed(1) + 'deg');
+  }
+  tiltRaf = requestAnimationFrame(tiltLoop);
 }
 function openPolaroid(p){
   poPhoto = p;
@@ -937,12 +958,12 @@ function openPolaroid(p){
   $('#poText').textContent = p.journal || ('Halo ' + p.title.toLowerCase() + '.');
   $('#poFav').classList.toggle('on', favorites.has(p.title));
   $('#poFavLabel').textContent = favorites.has(p.title) ? 'Saved' : 'Save';
-  poTilt = {x:0, y:0};
   poCard.style.transform = '';
   polaroid.classList.add('on');
   requestTilt();
+  startTilt();
 }
-function closePolaroid(){ polaroid.classList.remove('on'); poCard.style.transform = ''; }
+function closePolaroid(){ polaroid.classList.remove('on'); poCard.style.transform = ''; stopTilt(); }
 $('#poClose').addEventListener('click', closePolaroid);
 polaroid.addEventListener('click', e => { if (e.target === polaroid) closePolaroid(); });
 $('#poFav').addEventListener('click', () => {
