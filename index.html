@@ -187,15 +187,13 @@ h2.sect{font-size:17px;font-weight:650;letter-spacing:-.015em;margin:22px 0 10px
 .chev{margin-left:auto;color:#B6A697;font-size:17px;line-height:1}
 .bar{height:7px;border-radius:4px;background:rgba(36,28,21,.09);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#FEAC48,#F69246);width:62%;transition:width .8s var(--ease)}
-.tabbar{position:absolute;left:20px;right:20px;bottom:22px;height:72px;border-radius:26px;display:flex;align-items:center;padding:0 8px;z-index:40;
-  background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.92);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
-  box-shadow:0 16px 34px -18px rgba(80,45,15,.5)}
-.tab{flex:1;height:100%;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;position:relative;padding:0}
-.tab .bubble{width:42px;height:42px;border-radius:21px;display:grid;place-items:center;color:#7A6A5C;transition:background .3s var(--ease),color .3s var(--ease),transform .38s var(--spring)}
+.tabbar{position:absolute;left:20px;right:20px;bottom:22px;height:62px;border-radius:31px;display:flex;align-items:center;padding:0 8px;z-index:40;
+  background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%);
+  box-shadow:0 14px 30px -18px rgba(80,45,15,.42)}
+.tab{flex:1;height:100%;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0}
+.tab .bubble{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:#7A6A5C;transition:background .3s var(--ease),color .3s var(--ease),transform .38s var(--spring)}
 .tab.active .bubble{background:#171310;color:#FFF8F2;transform:scale(1.03)}
 .tab:active .bubble{transform:scale(.88)}
-.tab .tablabel{font-size:9.5px;font-weight:650;letter-spacing:.02em;line-height:1;color:#8B7C70;transition:color .3s var(--ease)}
-.tab.active .tablabel{color:#241C15}
 .tabic{width:22px;height:22px;background-position:center;background-size:contain;background-repeat:no-repeat;background-image:var(--g)}
 .tab.active .tabic{background-image:var(--c)}
 .boot-rabbit{width:70px;height:70px;object-fit:contain}
@@ -642,9 +640,9 @@ h2.sect{font-size:17px;font-weight:650;letter-spacing:-.015em;margin:22px 0 10px
   </aside>
 
   <nav class="tabbar">
-    <button class="tab active" data-tab="live"><span class="bubble"><span class="tabic svgic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="12" height="11" rx="2.5"/><path d="M14.5 10.5l5-2.8v8.6l-5-2.8"/></svg></span></span><span class="tablabel">Live</span></button>
-    <button class="tab" data-tab="album"><span class="bubble"><span class="tabic svgic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10.2 9v6l5-3z" fill="currentColor" stroke="none"/></svg></span></span><span class="tablabel">Reels</span></button>
-    <button class="tab" data-tab="frame"><span class="bubble"><span class="tabic svgic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="M5 17l4.5-4.5 3 3 2-2 4.5 4.5"/></svg></span></span><span class="tablabel">Frame</span></button>
+    <button class="tab active" data-tab="live"><span class="bubble"><span class="tabic svgic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="12" height="11" rx="2.5"/><path d="M14.5 10.5l5-2.8v8.6l-5-2.8"/></svg></span></span></button>
+    <button class="tab" data-tab="album"><span class="bubble"><span class="tabic svgic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10.2 9v6l5-3z" fill="currentColor" stroke="none"/></svg></span></span></button>
+    <button class="tab" data-tab="frame"><span class="bubble"><span class="tabic svgic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="M5 17l4.5-4.5 3 3 2-2 4.5 4.5"/></svg></span></span></button>
   </nav>
   <div class="toast" id="toast"></div>
   <div class="flash" id="flash"></div>
